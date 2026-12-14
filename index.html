@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電波で地球の公転を測る</title>
+<meta name="claude:search" content="高校1年生向けの、単位円の sinθ から三角関数のグラフ、初期位相、ドップラー効果、サインフィッティングまでを順に学ぶ9ステップの学習用Webアプリ。自作電波望遠鏡で観測した水素21cm線のスペクトルを使い、地球の公転速度と1天文単位を求める。各ステップにスライダーで動かせるシミュレーターと問いがある。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Literata:ital,opsz,wght@0,7..72,500;1,7..72,500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="in">
+    <h1>電波で地球の公転を測る</h1>
+    <p>単位円の sin<var>θ</var> から出発して、自作電波望遠鏡で受けた水素21cm線の「ずれ」にサインカーブを当てはめ、地球の公転速度と1天文単位を求めます。各ステップのシミュレーターを動かしながら、問いに答えて進もう。</p>
+    <nav id="nav" aria-label="ステップ">
+      <a href="#s1"><b>1</b>単位円</a>
+      <a href="#s2"><b>2</b>sinのグラフ</a>
+      <a href="#s3"><b>3</b>初期位相</a>
+      <a href="#s4"><b>4</b>ドップラー効果</a>
+      <a href="#s5"><b>5</b>季節と周波数</a>
+      <a href="#s6"><b>6</b>ピークを測る</a>
+      <a href="#s7"><b>7</b>視線速度に変換</a>
+      <a href="#s8"><b>8</b>サインフィット</a>
+      <a href="#s9"><b>9</b>1天文単位</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ ステップ1 単位円 ============ -->
+<section class="step" id="s1">
+  <h2>円の上の点の「高さ」が sin<var>θ</var></h2>
+  <p class="lead">半径1の円（単位円）の上で点Pを動かしてみよう。角度 <var>θ</var> を決めると、Pの高さと横の位置が1つに決まります。</p>
+  <div class="grid">
+    <div class="fig">
+      <canvas id="cv1" class="tall" aria-label="単位円。点Pをドラッグして角度を変えられる"></canvas>
+      <div class="read">
+        <span><var>θ</var> = <b id="r1th">30°</b></span>
+        <span class="c-sin">sin<var>θ</var> = <b id="r1s">0.500</b></span>
+        <span class="c-cos">cos<var>θ</var> = <b id="r1c">0.866</b></span>
+      </div>
+      <div class="ctrl">
+        <div class="btns" id="b1">
+          <button data-a="0">0°</button><button data-a="30">30°</button><button data-a="90">90°</button>
+          <button data-a="150">150°</button><button data-a="180">180°</button><button data-a="270">270°</button>
+          <button id="p1" class="pri">ぐるっと1周</button>
+        </div>
+        <p class="note">点Pは指やマウスでドラッグできます。</p>
+      </div>
+    </div>
+    <div class="text">
+      <h3>角度 <var>θ</var> の測り方</h3>
+      <p>中心をO、右向き（<var>x</var>軸の正の向き）を出発点にして、<b>反時計回り</b>に測った角度を <var>θ</var> とします。1周は360°です。</p>
+      <h3>sin と cos の意味</h3>
+      <ul>
+        <li><span class="c-sin">赤い線</span>＝点Pの<b>高さ</b>（<var>y</var>座標）＝ sin<var>θ</var></li>
+        <li><span class="c-cos">青い線</span>＝点Pの<b>横の位置</b>（<var>x</var>座標）＝ cos<var>θ</var></li>
+      </ul>
+      <p>中学校や数学Iで習う「sin＝対辺÷斜辺」は、斜辺が1なら「対辺そのもの」になります。だから単位円では、<b>高さがそのまま sin<var>θ</var></b>です。</p>
+      <div class="eq red">P の座標 ＝ ( cos<var>θ</var> , sin<var>θ</var> )</div>
+      <p>この決め方なら、90°を超えても、180°を超えても sin<var>θ</var> を考えられます。点が円の下半分にあれば、高さはマイナスです。</p>
+
+      <div class="q"><strong>問い1</strong> sin<var>θ</var> がいちばん大きくなるのは <var>θ</var> が何度のとき？ その値は？
+        <details><summary>答え</summary><var>θ</var> = 90°で、sin<var>θ</var> = 1。円のてっぺんです。半径が1なので、1より大きくはなりません。</details></div>
+      <div class="q"><strong>問い2</strong> sin<var>θ</var> = 0 になる角度を、0°〜360°の中で全部あげよう。
+        <details><summary>答え</summary>0°、180°、360°。点Pが <var>x</var>軸の上にあるとき（高さ0）です。</details></div>
+      <div class="q"><strong>問い3</strong> sin<var>θ</var> がマイナスになるのはどんなとき？
+        <details><summary>答え</summary>180°〜360°のとき。点Pが円の下半分にあるときです。</details></div>
+      <div class="q"><strong>問い4</strong> 点Pを一定の速さで回し続けると、赤い線の長さはどう変わる？
+        <details><summary>答え</summary>0 → 1 → 0 → −1 → 0 と、なめらかにくり返し増えたり減ったりします。これを時間を横軸にしてグラフにしたものが、次のステップの「sinのグラフ」です。</details></div>
+    </div>
+  </div>
+  <div class="pager"><span></span><a href="#s2">次へ：sinのグラフ →</a></div>
+</section>
+
+<!-- ============ ステップ2 sinのグラフ ============ -->
+<section class="step" id="s2" hidden>
+  <h2>回る点の高さを記録すると、波の形になる</h2>
+  <p class="lead">左の円で点が回り、その高さを右のグラフに時刻ごとに記録します。円の大きさ・回る速さ・中心の高さを変えてみよう。</p>
+  <div class="grid">
+    <div class="fig">
+      <canvas id="cv2" class="wide" aria-label="左に回る点、右にその高さのグラフ"></canvas>
+      <div class="eq red" id="f2">y = 1.0 sin(360° × t / 6.0) + 0.0</div>
+      <div class="ctrl">
+        <div class="row"><label for="s2A">振幅 <var>A</var></label><input id="s2A" type="range" min="0.2" max="2" step="0.1" value="1"><output for="s2A"></output></div>
+        <div class="row"><label for="s2T">周期 <var>T</var></label><input id="s2T" type="range" min="2" max="12" step="0.5" value="6"><output for="s2T"></output></div>
+        <div class="row"><label for="s2C">中心 <var>C</var></label><input id="s2C" type="range" min="-1" max="1" step="0.1" value="0"><output for="s2C"></output></div>
+        <div class="btns"><button id="p2" class="pri">一時停止</button><button id="r2">はじめから</button></div>
+      </div>
+    </div>
+    <div class="text">
+      <h3>角度は時間に比例する</h3>
+      <p>点が一定の速さで回るとき、1周（360°）にかかる時間を<b>周期 <var>T</var></b> とします。時刻 <var>t</var> までに回った角度は</p>
+      <div class="eq"><var>θ</var> = 360° × <var>t</var> / <var>T</var></div>
+      <p>たとえば <var>T</var> = 6 秒なら、1秒で60°、3秒で180°回ります。</p>
+      <h3>3つのパラメータ</h3>
+      <ul>
+        <li><b>振幅 <var>A</var></b>：円の半径。グラフの山の高さ（中心から測る）</li>
+        <li><b>周期 <var>T</var></b>：山から次の山までの時間</li>
+        <li><b>中心 <var>C</var></b>：グラフ全体の上下のずれ（円の中心の高さ）</li>
+      </ul>
+      <div class="eq red"><var>y</var> = <var>A</var> sin( 360° × <var>t</var> / <var>T</var> ) + <var>C</var></div>
+      <h3>地球も1年で1周する</h3>
+      <p>地球は太陽のまわりを <var>T</var> = 365.25 日で1周します。このあと観測データに当てはめるのは、まさにこの形の式です。</p>
+
+      <div class="q"><strong>問い1</strong> 周期 <var>T</var> を2倍にすると、グラフはどう変わる？ スライダーで確かめよう。
+        <details><summary>答え</summary>横に2倍に引きのばされます（山と山の間隔が2倍）。高さは変わりません。</details></div>
+      <div class="q"><strong>問い2</strong> <var>C</var> を大きくすると、グラフの山の高さ（最大値）はいくつになる？
+        <details><summary>答え</summary>最大値は <var>C</var> + <var>A</var>、最小値は <var>C</var> − <var>A</var>。<var>A</var> は「中心からの高さ」なので、最大値と最小値の差のちょうど半分です。</details></div>
+      <div class="q"><strong>問い3</strong> 地球は1日に何度ずつ太陽のまわりを回る？
+        <details><summary>答え</summary>360° ÷ 365.25 日 ≒ 0.986°/日。ほぼ「1日1°」です。</details></div>
+    </div>
+  </div>
+  <div class="pager"><a href="#s1">← 単位円</a><a href="#s3">次へ：初期位相 →</a></div>
+</section>
+
+<!-- ============ ステップ3 初期位相 ============ -->
+<section class="step" id="s3" hidden>
+  <h2>スタート位置のちがいが「初期位相」<var>φ</var></h2>
+  <p class="lead">時計の針を0にした瞬間（<var>t</var> = 0）に、点が円のどこにいるか。その角度が初期位相 <var>φ</var>（ファイ）です。灰色の点は0°から、赤い点は <var>φ</var> から回り始めます。</p>
+  <div class="grid">
+    <div class="fig">
+      <canvas id="cv3" class="wide" aria-label="初期位相のちがう2つの点とグラフ"></canvas>
+      <div class="eq red" id="f3"></div>
+      <div class="ctrl">
+        <div class="row"><label for="s3P">初期位相 <var>φ</var></label><input id="s3P" type="range" min="-180" max="180" step="5" value="60"><output for="s3P"></output></div>
+        <div class="btns"><button id="p3" class="pri">再生</button><button id="r3">t = 0 にもどす</button></div>
+        <div class="read"><span>上向きに中心を横切る時刻 <var>t</var><sub>0</sub> = <b id="r3t0"></b></span></div>
+      </div>
+    </div>
+    <div class="text">
+      <h3>式に「＋<var>φ</var>」をつける</h3>
+      <div class="eq red"><var>y</var> = <var>A</var> sin( 360° × <var>t</var> / <var>T</var> + <var>φ</var> ) + <var>C</var></div>
+      <p><var>t</var> = 0 を入れると角度は <var>φ</var>。つまり <var>φ</var> は「最初の角度」です。</p>
+      <h3>グラフで見ると「横へのずれ」</h3>
+      <p><var>φ</var> を大きくすると、グラフは<b>左へ</b>ずれます。先に回り始めている分だけ、同じ高さに早く着くからです。</p>
+      <h3><var>φ</var> を読み取るコツ：上向きに中心を横切る時刻 <var>t</var><sub>0</sub></h3>
+      <p>sin のグラフが中心 <var>C</var> を<b>下から上へ</b>横切るのは、角度が0°（360°の倍数）のときです。その時刻を <var>t</var><sub>0</sub> とすると</p>
+      <div class="eq">360° × <var>t</var><sub>0</sub> / <var>T</var> + <var>φ</var> = 0　より　<var>φ</var> = − 360° × <var>t</var><sub>0</sub> / <var>T</var></div>
+      <p>同じことを、<var>t</var><sub>0</sub> を使って書くこともできます。</p>
+      <div class="eq"><var>y</var> = <var>A</var> sin( 360° × ( <var>t</var> − <var>t</var><sub>0</sub> ) / <var>T</var> ) + <var>C</var></div>
+      <p>角度は360°ごとに同じ位置にもどるので、<var>φ</var> = −90° と <var>φ</var> = 270° は同じ意味です。</p>
+
+      <div class="q"><strong>問い1</strong> 周期12秒の波が、<var>t</var> = 3 秒に上向きに中心を横切った。<var>φ</var> は何度？
+        <details><summary>答え</summary><var>φ</var> = −360° × 3 / 12 = −90°（270°と同じ）。</details></div>
+      <div class="q"><strong>問い2</strong> <var>t</var> = 0 で、グラフがちょうど山のてっぺんにある。<var>φ</var> は何度？
+        <details><summary>答え</summary>90°。sin が最大になる角度です（このとき sin は cos と同じ形になります）。</details></div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>練習：グラフから <var>φ</var> を当てよう</h3>
+    <p class="note">周期 <var>T</var> = 12 秒の波です。上向きに中心を横切る時刻を読んで、<var>φ</var> を計算しよう。</p>
+    <div class="grid">
+      <div><canvas id="cv3q" class="short" aria-label="φを当てる練習のグラフ"></canvas></div>
+      <div>
+        <div class="ctrl">
+          <div class="row"><label for="q3in">あなたの <var>φ</var></label><input id="q3in" type="number" step="5" value="0"><span>度</span></div>
+          <div class="btns"><button id="q3ok" class="pri">答え合わせ</button><button id="q3new">次の問題</button></div>
+          <div id="q3msg" class="read"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pager"><a href="#s2">← sinのグラフ</a><a href="#s4">次へ：ドップラー効果 →</a></div>
+</section>
+
+<!-- ============ ステップ4 ドップラー効果 ============ -->
+<section class="step" id="s4" hidden>
+  <h2>遠ざかる電波は周波数が下がる：1 km/s で約 4.7 kHz</h2>
+  <p class="lead">まず、観測の「ものさし」になるドップラー効果から。水素原子は 1420.405752 MHz（波長21 cm）の電波を出します。ガスと地球の間の距離が広がっていく（後退する）と、受ける周波数は少し低くなります。速度を動かして、スペクトルの山がどれだけずれるか見よう。</p>
+  <div class="grid">
+    <div class="fig">
+      <canvas id="cv5" class="wide" aria-label="視線速度によってずれる水素線のスペクトル"></canvas>
+      <div class="ctrl">
+        <div class="row"><label for="s5v">後退速度 <var>v</var></label><input id="s5v" type="range" min="-40" max="40" step="0.5" value="10"><output for="s5v"></output></div>
+        <div class="btns"><button id="b5bin">受信機のチャンネル幅を表示</button></div>
+        <div class="read">
+          <span>受ける周波数 <var>f</var> = <b id="r5f"></b> MHz</span>
+          <span class="c-sin">ずれ <var>f</var> − <var>f</var><sub>0</sub> = <b id="r5d"></b> kHz</span>
+        </div>
+      </div>
+    </div>
+    <div class="text">
+      <h3>電波のドップラー効果</h3>
+      <p>音のドップラー効果と同じく、波を出すものと受けるものの距離が広がると、1秒間に届く波の数が減り、周波数が下がります。速さ <var>v</var> が光速 <var>c</var> よりずっと小さいとき</p>
+      <div class="eq red"><var>f</var> = <var>f</var><sub>0</sub> ( 1 − <var>v</var> / <var>c</var> )　⇔　<var>v</var> = <var>c</var> × ( <var>f</var><sub>0</sub> − <var>f</var> ) / <var>f</var><sub>0</sub></div>
+      <ul>
+        <li><var>f</var><sub>0</sub> = 1420.405752 MHz（静止した水素の周波数）</li>
+        <li><var>c</var> = 299 792.458 km/s（光速）</li>
+        <li><var>v</var>：後退速度（遠ざかる向きを＋、近づく向きを−）</li>
+      </ul>
+      <h3>どのくらいずれる？</h3>
+      <p><var>f</var><sub>0</sub> / <var>c</var> = 1420.4 MHz ÷ 299 792 km/s ≒ <b>4.74 kHz/(km/s)</b>。1 km/s 遠ざかると、周波数は約 4.74 kHz 下がります。1420 MHz のうちの、ほんの 0.0003 % です。</p>
+
+      <div class="q"><strong>問い1</strong> 地球の公転速度 30 km/s がすべて観測方向に向いていたら、周波数は何 kHz ずれる？
+        <details><summary>答え</summary>4.74 × 30 ≒ 142 kHz。1年の間に、山の位置が ±142 kHz の範囲で行ったり来たりします。</details></div>
+      <div class="q"><strong>問い2</strong> 受信機は 9.375 kHz ごとの「チャンネル」で電波の強さを測っています。1チャンネルは何 km/s にあたる？
+        <details><summary>答え</summary>9.375 ÷ 4.74 ≒ 1.98 km/s。</details></div>
+      <div class="q"><strong>問い3</strong> 1チャンネルが約2 km/s なのに、山の中心を 0.3 km/s くらいの細かさで決められるのはなぜ？
+        <details><summary>答え</summary>山は十数チャンネルにまたがって広がっていて、その形全体にガウス関数を当てはめて中心を決めるから。たくさんの点の情報を使うので、1チャンネルの幅より細かく決まります（重心を求めるのに似ています）。ステップ6で実際にやってみよう。</details></div>
+      <div class="q"><strong>次への問い</strong> 地球は太陽のまわりを約30 km/sで動いています。望遠鏡が毎日同じ方向の水素ガスを見ていたら、受ける周波数は1年中同じでしょうか？
+        <details><summary>考えるヒント</summary>地球の速度の<b>向き</b>は1年で1周します。観測方向に向かう成分が変わると…？ → 次のステップへ。</details></div>
+    </div>
+  </div>
+  <div class="pager"><a href="#s3">← 初期位相</a><a href="#s5">次へ：季節と周波数 →</a></div>
+</section>
+
+<!-- ============ ステップ5 季節と周波数 ============ -->
+<section class="step" id="s5" hidden>
+  <h2>季節によって周波数が変わる：地球の速度と視線のなす角が変わるから</h2>
+  <p class="lead">望遠鏡は毎日、同じ方向（銀河の外側 (<var>l</var>, <var>b</var>) = (186°, 0°)）の水素ガスを見ています。それでも、受ける電波の周波数は季節によって変わります。北極の上から見た地球の公転で、日付を動かして確かめよう。</p>
+  <div class="grid">
+    <div class="fig">
+      <canvas id="cv4a" class="tall" aria-label="太陽のまわりを回る地球と、観測方向"></canvas>
+      <canvas id="cv4b" class="short" style="margin-top:10px" aria-label="1年間の受信周波数の変化"></canvas>
+      <div class="ctrl">
+        <div class="row"><label for="s4t">日付</label><input id="s4t" type="range" min="0" max="365" step="0.25" value="330"><output for="s4t"></output></div>
+        <div class="btns"><button id="p4" class="pri">再生</button><button data-d="78.6">春分</button><button data-d="172.0">夏至</button><button data-d="265.4">秋分</button><button data-d="354.9">冬至</button></div>
+        <div class="read">
+          <span>なす角 <var>α</var> = <b id="r4a"></b></span>
+          <span class="c-sin">視線方向の成分 = <b id="r4v"></b></span>
+          <span>受ける周波数 ≒ <b id="r4f"></b> MHz</span>
+        </div>
+      </div>
+    </div>
+    <div class="text">
+      <h3>変わるのは「視線」ではなく「地球の速度の向き」</h3>
+      <p>観測は毎日、同じ方向の空が真南に来たとき（南中）に行います。だから<b>視線の向きは毎日同じ</b>です。一方、地球の速度の矢印（<span class="c-cos">青</span>）は、太陽のまわりを回るにつれて向きを変え、<b>1年で1周</b>します。</p>
+      <h3>なす角 <var>α</var> と視線方向の成分</h3>
+      <p>ドップラー効果に効くのは、速度のうち<b>視線に沿った成分</b>だけです（<span class="c-sin">赤い矢印</span>）。速度の矢印と視線のなす角を <var>α</var> とすると、単位円の cos と同じように</p>
+      <div class="eq red">視線方向の成分 ＝ <var>v</var><sub>E</sub> cos<var>α</var>　（<var>v</var><sub>E</sub> ≒ 30 km/s）</div>
+      <ul>
+        <li><var>α</var> &lt; 90°：水素ガスに近づく → 周波数が<b>高く</b>なる</li>
+        <li><var>α</var> = 90°：近づきも遠ざかりもしない → ずれなし</li>
+        <li><var>α</var> &gt; 90°：遠ざかる → 周波数が<b>低く</b>なる</li>
+      </ul>
+      <p><var>α</var> は1年で360°変わるので、受ける周波数は<b>周期1年の波</b>になります（下のグラフ）。毎日測るスペクトルの山の周波数は、この波の上の1点です。<span class="c-sin">赤い点</span>が実際の観測です。</p>
+      <p class="note">グラフの中心が 1420.405752 MHz より少し低いのは、水素ガス自身も少し遠ざかる向きに動いているためです（1年中変わらない分）。</p>
+
+      <div class="q"><strong>問い1</strong> 冬至の日、なす角 <var>α</var> は何度？ そのとき周波数はどうなっている？
+        <details><summary>答え</summary>ほぼ90°。地球は水素ガスに近づきも遠ざかりもしないので、周波数は波の「中央」を通過します。冬至をすぎると遠ざかり始め、周波数はさらに下がっていきます。</details></div>
+      <div class="q"><strong>問い2</strong> 周波数がいちばん低くなるのはいつごろ？
+        <details><summary>答え</summary>冬至から1/4年後、春分のころ。<var>α</var> = 180°、地球がまっすぐ水素ガスから遠ざかる向きに動くときです。</details></div>
+      <div class="q"><strong>問い3</strong> 観測は毎日4分ずつ早い時刻に行っています。なぜ？
+        <details><summary>答え</summary>同じ方向の空が南中する時刻は、1日に約4分ずつ早まるから（地球が公転して、星から見た1日は約23時間56分）。毎日同じ方向を見ていれば、変化の原因は地球の公転だけになります。さらに南中の瞬間は、地球の自転の速度（東向き）が視線と垂直なので、自転の影響も0になります。</details></div>
+
+      <details class="teacher" style="margin-top:12px"><summary>もっと詳しく：日付と角度の関係を式で表す（ステップ8で使う）</summary>
+        <p>地球から見た太陽の方向を、春分の方向から測った角度を<b>太陽の黄経</b> λ<sub>☉</sub> という。春分0°、夏至90°、秋分180°、冬至270°で、1日に約0.986°ずつ増える。</p>
+        <div class="eq">λ<sub>☉</sub> ≒ 270° + 360° × ( <var>t</var> − 354.87 ) / 365.25</div>
+        <p class="note"><var>t</var>：2026年1月1日0時（UT）からの日数。354.87 は2026年の冬至（12月21日 20:50 UT）。</p>
+        <p>(<var>l</var>, <var>b</var>) = (186°, 0°) を黄道座標に直すと、黄経 λ<sub>s</sub> = 89.8°、黄緯 β = 0.33°。夏至の太陽とほぼ同じ方向で、冬は太陽の反対側にあるため真夜中ごろに南中する（観測が日本時間の深夜1時ごろなのはこのため）。</p>
+        <p>地球が観測方向へ近づく速さは <var>v</var><sub>E</sub> cosβ · sin(λ<sub>☉</sub> − λ<sub>s</sub>)。近づくと後退速度は減るので、観測される後退速度は</p>
+        <div class="eq red"><var>v</var> = <var>C</var> − <var>v</var><sub>E</sub> cosβ · sin(λ<sub>☉</sub> − λ<sub>s</sub>) = <var>C</var> + <var>A</var> sin(λ<sub>☉</sub> − λ<sub>s</sub> + 180°)</div>
+      </details>
+    </div>
+  </div>
+  <details class="teacher"><summary>教員向けメモ：ここから初期位相 φ を決める</summary>
+    <p>θ = λ<sub>☉</sub> − λ<sub>s</sub> + 180° = 360°(<var>t</var> − 354.87)/365.25 + 0.2° が 0 になる日は <var>t</var><sub>0</sub> ≒ 354.67（12/21 16時UTごろ）。ステップ3の関係から φ = −360° × 354.67 / 365.25 ≒ −349.6° ≡ <b>+10.4°</b>。</p>
+    <p>春分（3/20 14:46 UT, <var>t</var> = 78.61）を基準に等速で回したと考えると φ ≒ 12.7° になります。地球の軌道はわずかにだ円で、12〜1月は速く回る（近日点 1/3）ため、春分基準の直線近似は冬至ごろ約2°ずれます。観測期間に近い冬至を基準にするほうが正確です。</p>
+    <p>astropy の視線速度補正（barycentric）を観測値に足すと、16日分すべてが 12.4 ± 0.4 km/s の一定値になり、測定が公転の効果をとらえていることを確認できます。</p>
+  </details>
+  <div class="pager"><a href="#s4">← ドップラー効果</a><a href="#s6">次へ：ピークを測る →</a></div>
+</section>
+
+<!-- ============ ステップ6 ピーク周波数 ============ -->
+<section class="step" id="s6" hidden>
+  <h2>毎日のスペクトルにガウス関数を当てはめ、山の中心を読む</h2>
+  <p class="lead">2026年11月25日〜12月13日の観測データ（16日分）です。日付を選ぶと、山にガウス関数が自動で当てはめられます。「全部重ねる」にすると、山が日ごとに少しずつ低い周波数へ動いていくのが見えます。</p>
+  <div class="grid">
+    <div class="fig">
+      <div class="btns" style="margin-bottom:8px">
+        <div class="seg" id="m6"><button aria-pressed="true" data-m="one">1日ずつ</button><button aria-pressed="false" data-m="all">全部重ねる</button></div>
+      </div>
+      <canvas id="cv6" class="wide" aria-label="水素線のスペクトルとガウス関数の当てはめ"></canvas>
+      <div class="chips" id="ch6" style="margin-top:8px"></div>
+      <div class="ctrl">
+        <div class="row"><label for="s6w">当てはめ範囲</label><input id="s6w" type="range" min="0.15" max="0.45" step="0.01" value="0.30"><output for="s6w"></output></div>
+        <div class="read" id="r6"></div>
+      </div>
+    </div>
+    <div class="text">
+      <h3>ガウス関数のモデル</h3>
+      <div class="eq red"><var>y</var> = <var>a</var> exp( − (<var>f</var> − <var>μ</var>)² / 2<var>σ</var>² ) + <var>b</var><sub>0</sub> + <var>b</var><sub>1</sub>(<var>f</var> − 1420.4)</div>
+      <ul>
+        <li><var>a</var>：山の高さ　<var>μ</var>：山の中心の周波数　<var>σ</var>：山の幅</li>
+        <li><var>b</var><sub>0</sub> + <var>b</var><sub>1</sub>(…)：山の下の土台（ベースライン）のかたむき</li>
+      </ul>
+      <p>知りたいのは <var>μ</var> だけです。日によって山の形が少し変わっても、<b>毎日同じモデル・同じ決め方</b>で中心を決めることで、日ごとの「ずれ」を比べられます。</p>
+      <p>網かけの範囲（山の位置 ± 当てはめ範囲）のデータだけを使います。1420.80 MHz付近の細いとげは、外から入った雑音（人工の電波）なので範囲の外に出しています。</p>
+      <p>下の表に、全部の日の結果がまとまっています。行をクリックするとその日のスペクトルを表示します。</p>
+      <div class="q"><strong>問い</strong> 当てはめ範囲を変えると <var>μ</var> は変わる？ 変わるなら、なぜ毎日同じ範囲で決めることが大事？
+        <details><summary>考えるヒント</summary>山は左右対称ではないので、範囲によって中心の値は少し変わります。でも全部の日で同じ決め方をしていれば、その「くせ」は毎日同じだけ入るので、日ごとの<b>変化</b>（公転によるずれ）には影響しにくくなります。一定のずれは、あとで式の <var>C</var> が吸収します。</details></div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>測ったピーク周波数を日付順に並べると</h3>
+    <div class="grid">
+      <div class="fig"><canvas id="cv6t" class="wide" aria-label="ピーク周波数の日ごとの変化"></canvas></div>
+      <div class="text">
+        <p>毎日の山の中心 <var>μ</var> を、観測した日付に対してプロットしました。縦の線は <var>μ</var> の不確かさです。</p>
+        <p>日がたつにつれて、周波数が少しずつ下がっています。18日間で約40 kHz。これがステップ5で見た「季節による周波数の変化」を、実際に測ったものです。</p>
+        <div class="q"><strong>問い</strong> このグラフは、ステップ5の1年間の波のどの部分にあたる？
+          <details><summary>答え</summary>12月の、周波数が下がっていく坂の部分。冬至のころに波の中央を通過するところで、波の傾きがいちばん急なあたりです。1年の波のうち、まだ5%ほどしか見えていません。</details></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>各日の結果</h3>
+    <div class="btns" style="margin:8px 0 10px">
+      <button id="cp6" class="pri">表をコピー（Excelに貼れる形）</button>
+      <label class="note" style="display:flex;align-items:center;gap:8px">CSVを追加：<input type="file" id="f6" accept=".csv,text/csv" multiple></label>
+      <button id="rs6">サンプルデータに戻す</button>
+    </div>
+    <p class="msg" id="msg6"></p>
+    <div class="scroll"><table id="tb6"><thead><tr><th>観測日時 (UT)</th><th><var>t</var> [日]</th><th>中心 <var>μ</var> [MHz]</th><th>幅 <var>σ</var> [kHz]</th><th>視線速度 <var>v</var> [km/s]</th><th>± [km/s]</th><th>使う</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">CSVのファイル名は「UT20261125T162019_1420407120.csv」の形（UTの観測日時を含む）にしてください。中身は1列目が周波数 [MHz]、2列目が強さです。<var>t</var> は2026年1月1日0時（UT）からの日数です。「使う」のチェックを外した日は、ステップ7〜9の計算に入りません。</p>
+  </div>
+
+  <div class="sub">
+    <h3>ピーク周波数の一覧を直接入れる</h3>
+    <p>観測スクリプトやExcelなどで、すでに各日のピーク周波数を求めている場合は、ここに貼り付けます。下の例のような Python の書き方（<code>dates_str</code> と <code>freq_obs</code>）でも、「日時, 周波数」を1行ずつ並べた形でもかまいません。日時はUTで書きます。</p>
+    <textarea id="ta6in" rows="12" style="width:100%;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)" spellcheck="false">dates_str = [
+    "2026-11-25T16:20:19",
+    "2026-11-26T16:14:05",
+    "2026-11-27T16:11:02",
+    "2026-11-28T16:06:40",
+    "2026-11-30T15:58:54",
+]
+
+freq_obs = np.array([
+    1420.410901,
+    1420.409345,
+    1420.406648,
+    1420.403190,
+    1420.400147,
+]) # MHz</textarea>
+    <div class="btns" style="margin-top:8px"><button id="ap6" class="pri">この値を使う</button><button id="bk6">スペクトル（CSV）から求めた値に戻す</button></div>
+    <p class="msg" id="msg6b"></p>
+  </div>
+  <details class="teacher"><summary>教員向けメモ</summary>
+    <p>ファイル名の末尾の数（例 1420407120）は、観測スクリプトが設定した中心周波数 [Hz] です。スクリプトが予想されるドップラーずれに合わせて中心周波数を毎日動かしているため、山は毎回ほぼ同じチャンネル位置に来ますが、周波数軸（1列目）は実際の受信周波数なので、<var>μ</var> は公転によるずれを正しく含みます。1420.80 MHz 付近のとげは、チャンネル番号はずれていくのに周波数は一定なので、外来の電波と判断できます。</p>
+    <p>12/9 は山の高さが他の日の約半分です（天候や機材の状態を確認してみる価値あり）。それでも中心はほかの日の並びに乗っています。</p>
+  </details>
+  <div class="pager"><a href="#s5">← 季節と周波数</a><a href="#s7">次へ：視線速度に変換 →</a></div>
+</section>
+
+<!-- ============ ステップ7 視線速度に変換 ============ -->
+<section class="step" id="s7" hidden>
+  <h2>周波数を視線速度に直して、グラフにする</h2>
+  <p class="lead">ステップ6で測ったピーク周波数 <var>μ</var> を、ステップ4のドップラー効果の式で視線速度 <var>v</var> に変換します。日付を選ぶと、計算の中身が見られます。</p>
+  <div class="grid">
+    <div class="fig">
+      <canvas id="cv7f" class="short" aria-label="ピーク周波数の日ごとの変化"></canvas>
+      <canvas id="cv7v" class="short" style="margin-top:10px" aria-label="視線速度の日ごとの変化"></canvas>
+      <div class="chips" id="ch7" style="margin-top:8px"></div>
+      <div class="ctrl" id="calc7" style="gap:4px"></div>
+    </div>
+    <div class="text">
+      <h3>変換の式</h3>
+      <div class="eq red"><var>v</var> = <var>c</var> × ( <var>f</var><sub>0</sub> − <var>μ</var> ) / <var>f</var><sub>0</sub></div>
+      <ul>
+        <li><var>f</var><sub>0</sub> = 1420.405752 MHz（静止した水素の周波数）</li>
+        <li><var>c</var> = 299 792.458 km/s</li>
+        <li><var>v</var> &gt; 0 は遠ざかる、<var>v</var> &lt; 0 は近づく</li>
+      </ul>
+      <p>周波数が <var>f</var><sub>0</sub> より 4.74 kHz 低いと、<var>v</var> = +1 km/s です。</p>
+      <h3>グラフの上下が逆になる</h3>
+      <p>周波数が<b>下がる</b>のは、遠ざかる速さが<b>増えた</b>とき。だから上の周波数のグラフと下の速度のグラフは、形は同じで<b>上下が逆</b>になります。</p>
+      <h3>なぜ速度に直すのか</h3>
+      <ul>
+        <li>知りたいのは地球の速さ（km/s）。速度に直せば、このあと当てはめる sin の振幅 <var>A</var> が、そのまま地球の速度の大きさになる</li>
+        <li>周波数のずれ（kHz）は、観測する電波の周波数によって変わる。速度に直せば、ほかの観測（ほかの電波や光）とも比べられる</li>
+      </ul>
+      <div class="q"><strong>問い1</strong> 12月13日のピーク周波数は、11月25日より約40 kHz 低い。速度はどれだけ変わった？
+        <details><summary>答え</summary>40 ÷ 4.74 ≒ 8.5 km/s。18日間で、地球は水素ガスから遠ざかる向きに約8.5 km/s ぶん速度が変わりました。</details></div>
+      <div class="q"><strong>問い2</strong> 下のグラフを1年ぶん続けると、どんな形になるはず？ そのとき振幅はどれくらい？
+        <details><summary>答え</summary>周期1年の sin の形。振幅は地球の公転速度（約30 km/s）。この sin をデータに当てはめるのが、次のステップです。</details></div>
+    </div>
+  </div>
+  <div class="pager"><a href="#s6">← ピークを測る</a><a href="#s8">次へ：サインフィット →</a></div>
+</section>
+
+<!-- ============ ステップ8 サインフィット ============ -->
+<section class="step" id="s8" hidden>
+  <h2>速度の変化にサインカーブを当てはめる</h2>
+  <p class="lead">ステップ7で求めた毎日の視線速度 <var>v</var> を、日数 <var>t</var> に対してプロットしました。周期を <var>T</var> = 365.25 日に固定して、モデル <var>v</var> = <var>A</var> sin(360° × <var>t</var> / <var>T</var> + <var>φ</var>) + <var>C</var> の <var>A</var>, <var>φ</var>, <var>C</var> を決めます。</p>
+
+  <h3 style="font-size:22px;margin:10px 0 6px">A. 手で合わせてみる</h3>
+  <div class="grid">
+    <div class="fig">
+      <div class="seg" id="m7" style="margin-bottom:8px"><button aria-pressed="true" data-m="zoom">観測期間を拡大</button><button aria-pressed="false" data-m="year">1年全体</button></div>
+      <canvas id="cv7a" class="wide" aria-label="視線速度のデータとサインカーブ"></canvas>
+      <canvas id="cv7r" class="short" style="margin-top:8px;aspect-ratio:16/5" aria-label="残差のグラフ"></canvas>
+      <div class="ctrl">
+        <div class="row"><label for="s7A">振幅 <var>A</var></label><input id="s7A" type="range" min="0" max="60" step="0.1" value="20"><output for="s7A"></output></div>
+        <div class="row"><label for="s7P">初期位相 <var>φ</var></label><input id="s7P" type="range" min="-180" max="180" step="0.1" value="40"><output for="s7P"></output></div>
+        <div class="row"><label for="s7C">中心 <var>C</var></label><input id="s7C" type="range" min="-40" max="40" step="0.1" value="0"><output for="s7C"></output></div>
+        <div class="btns"><button id="g7">φ を幾何（冬至）から決めてセット</button><button id="a7">いちばん合う A, C を計算</button></div>
+        <div class="read"><span>残差の2乗和 <var>S</var> = <b id="r7S" class="big"></b> (km/s)²</span></div>
+      </div>
+    </div>
+    <div class="text">
+      <h3>「合っている」を数で表す</h3>
+      <p>各日のデータ <var>v<sub>i</sub></var> と、モデルが予想する値 <var>v</var>(<var>t<sub>i</sub></var>) の差を<b>残差</b>といいます（下の小さなグラフ）。残差を2乗して全部足したもの</p>
+      <div class="eq"><var>S</var> = Σ { <var>v<sub>i</sub></var> − <var>v</var>(<var>t<sub>i</sub></var>) }²</div>
+      <p>がいちばん小さくなるパラメータを選ぶのが<b>最小二乗法</b>です。2乗するのは、プラスのずれとマイナスのずれが打ち消し合わないようにするためです。</p>
+      <h3>横軸に数値を当てはめる手順</h3>
+      <ol>
+        <li>観測日時（UT）を「2026年1月1日0時からの日数 <var>t</var>」に直す。<br><span class="note">例：11月25日 16:20 → 1月〜10月の304日＋24日＋16.33/24日 ＝ 328.681 日</span></li>
+        <li>角度に直す：<var>θ</var> = 360° × <var>t</var> / 365.25 + <var>φ</var></li>
+        <li>sin<var>θ</var> を計算し、<var>A</var> 倍して <var>C</var> を足す</li>
+      </ol>
+      <div class="q"><strong>やってみよう</strong> <var>S</var> をできるだけ小さくしよう。そのあと「1年全体」に切りかえてみると？
+        <details><summary>気づいてほしいこと</summary><var>S</var> がほとんど同じでも、1年全体で見るとまるで違う曲線がいくつも作れます。18日分のデータは、1年の波のほんの一部（5%）しか見ていないからです。→ B へ。</details></div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>B. 3つとも自動で決めると…決まらない</h3>
+    <div class="grid">
+      <div class="fig">
+        <canvas id="cv7b" class="wide" aria-label="Aを決めたときの残差の2乗和の最小値"></canvas>
+      </div>
+      <div class="text">
+        <p>コンピュータに <var>A</var>, <var>φ</var>, <var>C</var> の3つを全部まかせると、次の結果になりました。</p>
+        <div class="eq" id="r7free"></div>
+        <p>「±」（不確かさ）がとても大きく、<var>A</var> がはっきり決まっていません。</p>
+        <p>左のグラフは、「<var>A</var> をこの値に決めたら、<var>φ</var> と <var>C</var> をうまく選んで <var>S</var> をどこまで小さくできるか」を表しています。</p>
+        <ul>
+          <li><span class="c-mute">灰色</span>（<var>φ</var> も自由）：谷の底が平らで、<var>A</var> をかなり大きくしても <var>S</var> がほとんど増えない（どの <var>A</var> でも同じくらい合ってしまう）</li>
+          <li><span class="c-sin">赤</span>（<var>φ</var> を幾何で固定）：谷が深く、<var>A</var> が1つに決まる</li>
+        </ul>
+        <p>18日分では、曲線の「曲がり方」がほとんど見えません。そこで、ステップ5の<b>幾何（観測方向と冬至の関係）から <var>φ</var> を決めて固定</b>します。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>C. <var>φ</var> を固定すると、ただの直線の当てはめになる</h3>
+    <div class="grid">
+      <div class="fig">
+        <canvas id="cv7c" class="wide" aria-label="横軸 sinθ、縦軸 視線速度の直線フィット"></canvas>
+        <div class="ctrl">
+          <div class="seg" id="ph7"><button aria-pressed="true" data-b="solstice">冬至基準 φ=10.4°</button><button aria-pressed="false" data-b="equinox">春分基準 φ=12.7°</button><button aria-pressed="false" data-b="manual">手動</button></div>
+          <div class="row"><label for="s7F">固定する <var>φ</var></label><input id="s7F" type="range" min="-30" max="50" step="0.1" value="10.4"><output for="s7F"></output></div>
+          <div class="read" id="r7fix"></div>
+        </div>
+      </div>
+      <div class="text">
+        <p><var>φ</var> が決まれば、各日の <var>x<sub>i</sub></var> = sin(360° × <var>t<sub>i</sub></var> / 365.25 + <var>φ</var>) はただの数です。するとモデルは</p>
+        <div class="eq red"><var>v</var> = <var>A</var> · <var>x</var> + <var>C</var></div>
+        <p>という<b>直線の式</b>になります。横軸に <var>x</var>、縦軸に <var>v</var> をとったグラフの<b>傾きが <var>A</var></b>、切片が <var>C</var> です。Excelの近似直線と同じ計算です。</p>
+        <div class="eq"><var>A</var> = Σ(<var>x<sub>i</sub></var> − <var>x̄</var>)(<var>v<sub>i</sub></var> − <var>v̄</var>) / Σ(<var>x<sub>i</sub></var> − <var>x̄</var>)²　　<var>C</var> = <var>v̄</var> − <var>A</var> <var>x̄</var></div>
+        <h3>このデータの初期位相 <var>φ</var> の求め方</h3>
+        <ol>
+          <li>視線速度が中心 <var>C</var> を下から上へ横切るのは、地球の速度が観測方向と垂直になる日（ステップ5のなす角 <var>α</var> = 90°）。観測方向の黄経が 89.8° なので、太陽の黄経が 89.8° + 180° = 269.8° になる日、つまり<b>冬至の約0.2日前</b>：<var>t</var><sub>0</sub> ≒ 354.87 − 0.20 = 354.67</li>
+          <li>ステップ3の関係：<var>φ</var> = −360° × <var>t</var><sub>0</sub> / <var>T</var> = −360° × 354.67 / 365.25 = −349.6°</li>
+          <li>360°を足して <b><var>φ</var> ≒ 10.4°</b></li>
+        </ol>
+        <div class="q"><strong>問い</strong> 春分基準（12.7°）と冬至基準（10.4°）で、<var>A</var> はどれくらい変わる？ <var>φ</var> を手動で大きく動かすとどうなる？
+          <details><summary>答え</summary><var>φ</var> が2〜3°ちがっても <var>A</var> の変化は 1 km/s 程度で、不確かさ（約±1.2 km/s）と同じくらいです。<var>φ</var> を大きくずらすと、点が直線からはずれて <var>S</var> が増えます。<var>φ</var> の決め方の差は結果に少し効くので、発表では「どう決めたか」を必ず書きましょう。</details></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>D. シミュレーター：もっと長く観測したら、3つとも決まる？</h3>
+    <div class="grid">
+      <div class="fig">
+        <canvas id="cv7d" class="wide" aria-label="観測期間を変えた模擬データと3パラメータの当てはめ"></canvas>
+        <div class="ctrl">
+          <div class="row"><label for="s7D">観測日数</label><input id="s7D" type="range" min="10" max="365" step="1" value="18"><output for="s7D"></output></div>
+          <div class="row"><label for="s7N">1日のばらつき</label><input id="s7N" type="range" min="0.1" max="2" step="0.1" value="0.4"><output for="s7N"></output></div>
+          <div class="btns"><button id="n7">別の乱数でやり直す</button></div>
+          <div class="read" id="r7sim"></div>
+        </div>
+      </div>
+      <div class="text">
+        <p>11月25日から毎日観測したと仮定した<b>模擬データ</b>です（本当の値：<var>A</var> = 29.8 km/s、<var>φ</var> = 10.4°、<var>C</var> = 12.4 km/s に、1日ごとのばらつきを加えたもの）。<var>A</var>, <var>φ</var>, <var>C</var> の3つを全部自由にして当てはめます。</p>
+        <div class="q"><strong>問い1</strong> 観測日数を増やしていくと、<var>A</var> の不確かさ（±）はどう変わる？ 何日くらいで ±1 km/s を切る？
+          <details><summary>ヒント</summary>曲線が「曲がり始める」まで観測すると、<var>A</var> と <var>φ</var> を分けて決められるようになります。1/4年（約90日）を超えたあたりから急に決まりやすくなります。</details></div>
+        <div class="q"><strong>問い2</strong> ばらつきを大きくすると？ 1日の測定を丁寧にすることと、長く観測することは、それぞれ何に効く？
+          <details><summary>考えるヒント</summary>ばらつきが小さいほど、短い期間でもよく決まります。長く観測すると、曲線の形そのものが見えて、幾何の仮定（φの固定）なしでも決められるようになります。</details></div>
+      </div>
+    </div>
+  </div>
+  <div class="pager"><a href="#s7">← 視線速度に変換</a><a href="#s9">次へ：1天文単位 →</a></div>
+</section>
+
+<!-- ============ ステップ9 1天文単位 ============ -->
+<section class="step" id="s9" hidden>
+  <h2>振幅 <var>A</var> から公転速度、そして1天文単位へ</h2>
+  <p class="lead">ステップ8Cの結果（<var>φ</var> 固定の直線フィット）を使います。数値を自分で入れて計算することもできます。</p>
+  <div class="grid">
+    <div class="fig">
+      <div class="ctrl">
+        <div class="row"><label for="i8A">振幅 <var>A</var></label><input id="i8A" type="number" step="0.01"><span>km/s</span></div>
+        <div class="row"><label for="i8E">± 不確かさ</label><input id="i8E" type="number" step="0.01"><span>km/s</span></div>
+        <div class="btns"><button id="u8" class="pri">ステップ8Cの値を使う</button></div>
+      </div>
+      <div class="ctrl" id="calc8" style="gap:4px"></div>
+      <div style="margin-top:14px">
+        <p class="note" style="margin:0">1天文単位の比較（左端 1億 km、右端 2億 km）</p>
+        <div id="bars8"></div>
+      </div>
+    </div>
+    <div class="text">
+      <h3>① 公転速度 <var>v</var><sub>E</sub></h3>
+      <p>振幅 <var>A</var> は、地球の公転速度を観測方向の線に投影したときの最大値です。観測方向は黄道面から β = 0.33° だけ上にずれているので</p>
+      <div class="eq"><var>v</var><sub>E</sub> = <var>A</var> / cosβ　（cos 0.33° = 0.99998 なので、ほぼ <var>A</var> そのもの）</div>
+      <h3>② 1年で進む道のり＝円周</h3>
+      <p>地球の軌道を半径 <var>r</var> の円とみなすと、1年（<var>T</var> = 365.25 日 = 3.156 × 10<sup>7</sup> 秒）で円周 2π<var>r</var> を進みます。</p>
+      <div class="eq red"><var>v</var><sub>E</sub> × <var>T</var> = 2π<var>r</var>　より　<var>r</var> = <var>v</var><sub>E</sub> <var>T</var> / 2π</div>
+      <p>この <var>r</var> が<b>1天文単位</b>（地球と太陽の平均距離）です。</p>
+      <h3>結果をどう見るか</h3>
+      <ul>
+        <li>不確かさ ± の範囲に真の値が入っているか</li>
+        <li><var>φ</var> の決め方（冬至基準・春分基準）でどれだけ変わるか</li>
+        <li>地球の軌道はわずかにだ円。1月3日の近日点の近くでは、平均（29.8 km/s）より約1.7%速い（約30.3 km/s）。12月のデータだけだと、少し大きめに出るはず</li>
+      </ul>
+      <div class="q"><strong>発表に向けて考えよう</strong>
+        <ol>
+          <li>この方法で使った仮定を全部あげよう（円軌道、<var>T</var> = 365.25 日、<var>C</var> は一定、南中時は自転の影響が0、…）。</li>
+          <li>「1天文単位」を求めるのに、太陽までの距離を一度も直接測っていない。それでも求まるのはなぜ？</li>
+          <li>あと何日観測すれば、<var>φ</var> を固定しなくても <var>A</var> が決まりそう？（ステップ8Dで確かめる）</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <div class="pager"><a href="#s8">← サインフィット</a><a href="#s1">はじめにもどる ↺</a></div>
+</section>
+
+</main>
+
+<footer>
+  <p>観測データ：本宮市・自作3DCR電波望遠鏡（水素21cm線, (<var>l</var>, <var>b</var>) = (186°, 0°)、南中時に1日1回）。太陽黄経は冬至基準の等速近似、観測方向の黄道座標は (λ, β) = (89.8°, 0.33°)。</p>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/fit.js"></script>
+<script src="js/steps/s1_unit_circle.js"></script>
+<script src="js/steps/s2_sine_graph.js"></script>
+<script src="js/steps/s3_phase.js"></script>
+<script src="js/steps/s4_doppler.js"></script>
+<script src="js/steps/s5_orbit.js"></script>
+<script src="js/steps/s6_spectra.js"></script>
+<script src="js/steps/s7_convert.js"></script>
+<script src="js/steps/s8_sine_fit.js"></script>
+<script src="js/steps/s9_au.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
